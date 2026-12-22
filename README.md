@@ -190,4 +190,4 @@ Mateo Andrioli, Santino Giambelluca y Antonio Serrano (Grupo 19).
 
 ## Licencia
 
-[MIT](LICENSE) para el código del grupo. Los archivos de la cátedra conservan su autoría.
+[MIT](LICENSE) para el código del grupo. No cubre los archivos de la cátedra, listados en [Código de terceros](#código-de-terceros), que conservan su autoría original.
