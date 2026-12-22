@@ -1,36 +1,41 @@
-# EstoiSOCKS: proxy SOCKSv5 - Grupo 19
+# EstoiSOCKS
 
-Trabajo Práctico Especial de **Protocolos de Comunicación** (ITBA), 2º cuatrimestre 2026.
+Servidor proxy **SOCKSv5** en C, no bloqueante, con autenticación de usuarios y un protocolo de administración propio para cambiar la configuración y ver métricas sin reiniciarlo.
 
-Integrantes:
+Trabajo Práctico Especial de Protocolos de Comunicación, [ITBA](https://www.itba.edu.ar/), 2.º cuatrimestre de 2026.
 
-- Andrioli, Mateo (64042)
-- Giambelluca, Santino (64697)
-- Serrano, Antonio (69525)
+## Qué ofrece
 
-## Estructura del repositorio
+- **SOCKSv5** (RFC 1928) con usuario y contraseña (RFC 1929), sobre IPv4, IPv6 y nombres de dominio.
+- **E/S no bloqueante** con `epoll`. Las consultas DNS se resuelven en hilos aparte para no frenar las conexiones abiertas.
+- **Administración en caliente:** usuarios, configuración y métricas desde un cliente incluido.
+- **Registro de accesos** y cierre ordenado con `Ctrl+C`.
 
-| Ruta | Contenido |
-|------|-----------|
-| `docs/enunciado-2026-2-r0.txt` | Enunciado del TP (revisión 0). |
-| `docs/notas-diseno-protocolo.txt` | Notas de clase sobre diseño del protocolo de monitoreo. |
-| `docs/decisiones.md` | Decisiones de diseño y puntos pendientes. |
-| `docs/pruebas-de-carga.md` | Diseño de las pruebas de carga. |
-| `docs/division-trabajo.md` | Reparto de responsabilidades. |
-| `docs/contratos.md` | Contratos entre módulos: leer antes de programar. |
-| `docs/protocolo-mng.txt` | Especificación del protocolo de administración (SOCKS5-ADMIN). |
-| `src/<capa>/include/`, `src/<capa>/src/` | Headers y fuentes de cada capa. |
-| `src/lib/` | Librerías base de la cátedra. |
-| `src/shared/` | Lo que comparten servidor y cliente. |
-| `src/server/` | Servidor proxy y de administración. |
-| `src/client/` | Cliente de administración. |
-| `test/unit/` | Tests unitarios. |
-| `test/integration/` | Pruebas de integración (`mng_test.sh`: administración; `mng_addr_test.sh`: `-L` en un comodín; `socks_test.sh`: SOCKS de punta a punta y 500 clientes). |
-| `test/stress/` | Pruebas de carga: planes de JMeter, entorno con network namespaces (`netns.sh`) y muestreo (`observe.sh`). |
-| `catedra/ejemplo/` | Ejemplo de la cátedra (`main.c`, `socks5nio.c`) usado como referencia; no se compila. |
-| `Makefile` | Construcción del proyecto. |
-| `TODO.md` | Lista de tareas pendientes. |
-| `LICENSE` | Licencia (MIT) del código del grupo. |
+## Probado bajo carga
+
+| Prueba | Resultado |
+|---|---|
+| Una hora con 500 túneles largos y 50 cortos por segundo | 178 522 túneles, 0 errores y sin fugas |
+| 50 clientes que no leen | El proxy usó 4,3 MiB como máximo |
+| 64 consultas DNS lentas en vuelo | Sin demora para los túneles ya abiertos |
+
+El método, las condiciones y los límites de cada medición están en [pruebas de carga](docs/pruebas-de-carga.md).
+
+## Empezar
+
+Requiere Linux (o WSL), `gcc` y `make`:
+
+```sh
+make
+export SOCKS5_ADMIN_USER=admin SOCKS5_ADMIN_PASS=secreto
+./bin/socks5d -u juan:clave
+```
+
+Y desde otra terminal:
+
+```sh
+curl -x socks5h://juan:clave@127.0.0.1:1080 http://example.org
+```
 
 ## Compilación
 
@@ -89,7 +94,7 @@ export SOCKS5_ADMIN_USER=admin SOCKS5_ADMIN_PASS=secreto
 Las credenciales del administrador se leen de `SOCKS5_ADMIN_USER` y `SOCKS5_ADMIN_PASS` (no de la
 línea de comandos, donde quedarían visibles en `ps`). Si faltan, el servidor no arranca.
 
-Para apagar el servidor, desde la terminal `Ctrl+C`. Es la señal estoica de `SIGNT`:
+Para apagar el servidor, desde la terminal `Ctrl+C`. Es la señal estoica de `SIGINT`:
 
 - **Una vez**: deja de aceptar clientes nuevos y espera a que terminen las conexiones abiertas. Si no hay ninguna, sale enseguida.
 - **Dos veces**: sale en el acto.
@@ -147,6 +152,26 @@ la salida de errores con el código del protocolo: `Error: el usuario ya existe 
 | 2 | Uso incorrecto, subcomando desconocido u operando inválido: no se envía nada |
 | 3 | Sin conexión, credenciales ausentes o rechazadas, saludo inválido, plazo vencido o respuesta incompleta o mal formada. Si el subcomando cambiaba algo, el resultado quedó sin confirmar |
 
+## Estructura del repositorio
+
+| Ruta | Contenido |
+|------|-----------|
+| `docs/decisiones.md` | Decisiones de diseño y puntos pendientes. |
+| `docs/pruebas-de-carga.md` | Diseño de las pruebas de carga. |
+| `docs/contratos.md` | Contratos entre módulos: leer antes de programar. |
+| `docs/protocolo-mng.txt` | Especificación del protocolo de administración (SOCKS5-ADMIN). |
+| `src/<capa>/include/`, `src/<capa>/src/` | Headers y fuentes de cada capa. |
+| `src/lib/` | Librerías base de la cátedra. |
+| `src/shared/` | Lo que comparten servidor y cliente. |
+| `src/server/` | Servidor proxy y de administración. |
+| `src/client/` | Cliente de administración. |
+| `test/unit/` | Tests unitarios. |
+| `test/integration/` | Pruebas de integración (`mng_test.sh`: administración; `mng_addr_test.sh`: `-L` en un comodín; `socks_test.sh`: SOCKS de punta a punta y 500 clientes). |
+| `test/stress/` | Pruebas de carga: planes de JMeter, entorno con network namespaces (`netns.sh`) y muestreo (`observe.sh`). |
+| `catedra/ejemplo/` | Ejemplo de la cátedra (`main.c`, `socks5nio.c`) usado como referencia; no se compila. |
+| `Makefile` | Construcción del proyecto. |
+| `LICENSE` | Licencia (MIT) del código del grupo. |
+
 ## Código de terceros
 
 Los siguientes archivos fueron provistos por la cátedra (Juan F. Codagnone) durante la cursada. Cada
@@ -158,3 +183,11 @@ uno lo indica en su encabezado (`Origen: cátedra`). Entraron al repositorio en 
   (ver `docs/contratos.md`, §10, y `docs/decisiones.md`, §7), y pasó todo `src/lib/` al estilo del grupo.
 - `src/server/src/args.c` y `src/server/include/args.h` (parseo de argumentos de línea de comandos).
 - `catedra/ejemplo/main.c`, `catedra/ejemplo/socks5nio.c`.
+
+## Autores
+
+Mateo Andrioli, Santino Giambelluca y Antonio Serrano (Grupo 19).
+
+## Licencia
+
+[MIT](LICENSE) para el código del grupo. Los archivos de la cátedra conservan su autoría.
