@@ -83,11 +83,3 @@ One thread handles every connection with `epoll`; only name lookups leave it.
 | [Design decisions](docs/decisiones.md) (Spanish) | What was chosen, what was discarded and why |
 | [Administration protocol](docs/protocolo-mng.txt) (Spanish) | Full specification |
 | [Load tests](docs/pruebas-de-carga.md) (Spanish) | Method and results |
-
-## Authors
-
-Mateo Andrioli, Santino Giambelluca and Antonio Serrano. Final project for Communication Protocols at [ITBA](https://www.itba.edu.ar/) (Buenos Aires), 2026.
-
-## License
-
-[MIT](LICENSE) for the group's code. It does not cover the [files provided by the course](docs/development.md#third-party-code), which keep their original authorship.
