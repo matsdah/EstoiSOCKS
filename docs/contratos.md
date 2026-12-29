@@ -283,7 +283,8 @@ con cualquier otra variable `conf`. Además, todo `src/lib/` sigue el estilo del
 
 Fuera de `src/lib/`, `args.c` (también de la cátedra) escucha por defecto en `::` (decisión 9), aclara
 en el `-h` que `-L` no acepta un comodín (lo rechaza `main.c`, decisión 24) y no tiene la opción `-N`
-del original.
+del original. Los mensajes están en castellano, y `-h` y `-v` escriben en la salida estándar y terminan
+con código 0, como en el cliente.
 
 ## 11. Stubs
 

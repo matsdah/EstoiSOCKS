@@ -8,6 +8,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "mng_proto.h"
+
+#define SERVER_VERSION "1.0.0"
 
 static unsigned short port(const char *s) {
     char *end = 0;
@@ -16,7 +19,7 @@ static unsigned short port(const char *s) {
     if(end == s || '\0' != *end
        || ((LONG_MIN == sl || LONG_MAX == sl) && ERANGE == errno)
        || sl < 0 || sl > USHRT_MAX) {
-        fprintf(stderr, "port should in in the range of 1-65536: %s\n", s);
+        fprintf(stderr, "puerto inválido: %s (debe estar entre 0 y 65535)\n", s);
         exit(1);
         return 1;
     }
@@ -26,7 +29,7 @@ static unsigned short port(const char *s) {
 static void user(char *s, struct users *user) {
     char *p = strchr(s, ':');
     if(p == NULL) {
-        fprintf(stderr, "password not found\n");
+        fprintf(stderr, "-u %s: falta la contraseña (usuario:contraseña)\n", s);
         exit(1);
     } else {
         *p = 0;
@@ -37,29 +40,30 @@ static void user(char *s, struct users *user) {
 }
 
 static void version(void) {
-    fprintf(stderr, "EstoiSocks version 0.0\n"
-            "ITBA Protocolos de Comunicación 2026/2 -- Grupo 19\n"
-            "Licencia: MIT (ver LICENSE)\n");
+    printf("EstoiSOCKS " SERVER_VERSION "\n"
+           "ITBA Protocolos de Comunicación 2026/2 -- Grupo 19\n"
+           "Licencia: MIT (ver LICENSE)\n");
 }
 
 static void usage(const char *progname) {
-    fprintf(stderr,
-            "EstoiSocks: proxy SOCKSv5\n"
-            "\n"
-            "Usage: %s [OPTION]...\n"
-            "\n"
-            "   -h               Imprime la ayuda y termina.\n"
-            "   -l <SOCKS addr>  Dirección donde servirá el proxy SOCKS.\n"
-            "   -L <conf  addr>  Dirección donde servirá el servicio de management.\n"
-            "                    IP concreta: no acepta 0.0.0.0 ni ::.\n"
-            "   -p <SOCKS port>  Puerto entrante conexiones SOCKS.\n"
-            "   -P <conf port>   Puerto entrante conexiones configuracion\n"
-            "   -u <name>:<pass> Usuario y contraseña de usuario que puede usar el proxy."
-            " Hasta 10.\n"
-            "   -v               Imprime información sobre la versión versión y termina.\n"
-            "\n",
-            progname);
-    exit(1);
+    printf("EstoiSOCKS: proxy SOCKSv5\n"
+           "\n"
+           "Uso: %s [opciones]\n"
+           "\n"
+           "   -h                Imprime esta ayuda y termina.\n"
+           "   -l <dirección>    Dirección del proxy SOCKS (por defecto ::, IPv4 e IPv6).\n"
+           "   -p <puerto>       Puerto del proxy SOCKS (por defecto 1080).\n"
+           "   -L <dirección>    Dirección de la administración (por defecto 127.0.0.1).\n"
+           "                     IP concreta: no acepta 0.0.0.0 ni ::.\n"
+           "   -P <puerto>       Puerto de la administración (por defecto 8080).\n"
+           "   -u <usuario>:<contraseña>\n"
+           "                     Usuario que puede usar el proxy. Se puede repetir, hasta %d.\n"
+           "   -v                Imprime la versión y termina.\n"
+           "\n"
+           "Credenciales del administrador, obligatorias: variables de entorno %s y\n"
+           "%s.\n",
+           progname, MAX_USERS, MNG_ENV_USER, MNG_ENV_PASS);
+    exit(0);
 }
 
 void parse_args(const int argc, char **argv, struct socks5args *args) {
@@ -105,8 +109,7 @@ void parse_args(const int argc, char **argv, struct socks5args *args) {
                 break;
             case 'u':
                 if(nusers >= MAX_USERS) {
-                    fprintf(stderr, "maximun number of command line users reached: %d.\n",
-                            MAX_USERS);
+                    fprintf(stderr, "-u se puede usar hasta %d veces\n", MAX_USERS);
                     exit(1);
                 } else {
                     user(optarg, args->users + nusers);
@@ -117,12 +120,12 @@ void parse_args(const int argc, char **argv, struct socks5args *args) {
                 version();
                 exit(0);
             default:
-                fprintf(stderr, "unknown argument %d.\n", c);
+                fprintf(stderr, "%s -h muestra las opciones\n", argv[0]);
                 exit(1);
         }
     }
     if(optind < argc) {
-        fprintf(stderr, "argument not accepted: ");
+        fprintf(stderr, "argumento no aceptado: ");
         while(optind < argc) {
             fprintf(stderr, "%s ", argv[optind++]);
         }
