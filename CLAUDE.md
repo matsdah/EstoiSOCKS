@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 EstoiSOCKS: proxy SOCKSv5 (RFC 1928 y 1929) en C11 con E/S no bloqueante, más un protocolo de
 administración propio y su cliente. TP Especial de Protocolos de Comunicación (ITBA, 2026/2). Código,
-comentarios, documentación y commits están en español.
+comentarios, documentación y commits están en español. La excepción es `README.md`, en inglés;
+`README.es.md` es la versión en español y los dos se actualizan juntos.
 
 Leer antes de tocar código:
 
@@ -49,6 +50,9 @@ test/integration/mng_proto_test.sh                      # protocolo de administr
 test/integration/mng_addr_test.sh                       # -L en un comodín no arranca
 test/integration/signals_test.sh                        # cierre con SIGINT/SIGTERM
 ```
+
+`.github/workflows/ci.yml` corre todo esto en cada push a `main` y en cada PR, con `-O2 -Werror` y con
+`SAN=1`.
 
 Ejecución manual: servidor y cliente leen las credenciales del entorno, y sin ellas el servidor no
 arranca. El servidor escribe `access.log` en el **directorio actual**; conviene correrlo desde uno

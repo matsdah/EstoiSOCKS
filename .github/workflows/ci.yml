@@ -1,0 +1,62 @@
+# Compila y corre todas las pruebas en cada push a main y en cada pull request, dos veces: con los
+# flags de la entrega (-O2 -g, sin admitir warnings) y con ASan y UBSan.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Release (-O2)
+            make_args: CFLAGS="-O2 -g -Werror"
+          - name: Sanitizers (ASan + UBSan)
+            make_args: SAN=1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config check curl netcat-openbsd python3
+
+      # Ubuntu 24.04 los restringe. Sin ellos socks_test.sh omite los casos con DNS propio.
+      - name: Permitir espacios de nombres sin privilegios
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Compilar
+        run: make -j"$(nproc)" ${{ matrix.make_args }}
+
+      - name: Verificar los headers
+        run: make check-headers
+
+      - name: Tests unitarios
+        run: make test ${{ matrix.make_args }}
+
+      - name: "Integración: SOCKS"
+        run: test/integration/socks_test.sh
+
+      - name: "Integración: administración"
+        run: |
+          test/integration/mng_addr_test.sh
+          test/integration/mng_proto_test.sh
+          test/integration/mng_test.sh
+
+      - name: "Integración: señales"
+        run: test/integration/signals_test.sh

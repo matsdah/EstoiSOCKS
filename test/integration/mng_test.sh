@@ -217,6 +217,10 @@ EOF
 cc -shared -fPIC -o "$TMP/reloj.so" "$TMP/reloj.c" -ldl \
     || { echo "no compila la biblioteca precargada del reloj" >&2; exit 2; }
 
+# Con SAN=1, ASan no arranca si otra biblioteca se carga antes, como hace LD_PRELOAD. Sin SAN=1 la
+# variable no tiene efecto.
+export ASAN_OPTIONS="${ASAN_OPTIONS:+$ASAN_OPTIONS:}verify_asan_link_order=0"
+
 # ---- Arranque ---------------------------------------------------------------------------------
 
 env -u SOCKS5_ADMIN_USER "$SERVER" -p "$SOCKS_PORT" -P "$PORT" >/dev/null 2>err.txt
@@ -225,6 +229,15 @@ if [ $? -ne 0 ] && grep -q SOCKS5_ADMIN_USER err.txt; then
 else
     fail "sin credenciales del administrador el servidor no arranca"
 fi
+
+OUT=$(env -u SOCKS5_ADMIN_USER "$SERVER" -h 2>/dev/null)
+expect "servidor -h: código 0, sin credenciales" "$?" 0
+has "servidor -h: muestra las opciones" "$OUT" "-u <usuario>:<contraseña>"
+OUT=$("$SERVER" -v 2>/dev/null)
+expect "servidor -v: código 0" "$?" 0
+has "servidor -v: muestra la versión" "$OUT" "EstoiSOCKS 1."
+"$SERVER" -x >/dev/null 2>&1
+expect "servidor con una opción inválida: código 1" "$?" 1
 
 "$SERVER" -p "$SOCKS_PORT" -P "$PORT" -u juan:clave 2>server.err &
 SERVER_PID=$!
