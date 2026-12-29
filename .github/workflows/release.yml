@@ -1,0 +1,108 @@
+# Arma el paquete para Linux x86_64, lo prueba y, si lo que se subió es un tag vX.Y.Z, publica la
+# release con las notas de .github/releases/vX.Y.Z.md. En un pull request o a mano solo arma y prueba.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/releases/**
+      - src/shared/include/app_version.h
+      - Makefile
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE: estoisocks-linux-x86_64
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # Un binario enlazado con una glibc vieja corre en las más nuevas, pero no al revés: con la 2.35
+    # sirve para Ubuntu 22.04, Debian 12 y posteriores.
+    container: ubuntu:22.04
+    timeout-minutes: 10
+    steps:
+      - name: Instalar dependencias
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates
+
+      - uses: actions/checkout@v7
+
+      - name: Compilar
+        run: make -j"$(nproc)" CFLAGS="-O2 -g -Werror"
+
+      - name: Armar el paquete
+        run: |
+          mkdir "$PACKAGE"
+          strip -o "$PACKAGE/socks5d" bin/socks5d
+          strip -o "$PACKAGE/client" bin/client
+          cp LICENSE docs/usage.md docs/uso.md "$PACKAGE/"
+          tar --owner=0 --group=0 -czf "$PACKAGE.tar.gz" "$PACKAGE"
+          sha256sum "$PACKAGE.tar.gz" > "$PACKAGE.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.tar.gz*
+          if-no-files-found: error
+
+  # Prueba el paquete tal como se publica, en un sistema distinto del que lo compiló.
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.PACKAGE }}
+
+      - name: Extraer en bin/
+        run: |
+          sha256sum -c "$PACKAGE.tar.gz.sha256"
+          mkdir bin
+          tar -xzf "$PACKAGE.tar.gz" --strip-components=1 -C bin
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl netcat-openbsd python3
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Probar los binarios del paquete
+        run: |
+          test/integration/socks_test.sh
+          test/integration/mng_test.sh
+
+      - name: Verificar que el tag coincide con la versión
+        if: github.ref_type == 'tag'
+        run: test "$(bin/socks5d -v | head -n 1)" = "EstoiSOCKS ${GITHUB_REF_NAME#v}"
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.PACKAGE }}
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "EstoiSOCKS ${GITHUB_REF_NAME#v}" \
+              --notes-file ".github/releases/$GITHUB_REF_NAME.md" \
+              "$PACKAGE.tar.gz" "$PACKAGE.tar.gz.sha256"
