@@ -85,10 +85,3 @@ Un solo hilo atiende todas las conexiones con `epoll`; solo la resolución de no
 | [Protocolo de administración](docs/protocolo-mng.txt) | Especificación completa |
 | [Pruebas de carga](docs/pruebas-de-carga.md) | Método y resultados |
 
-## Autores
-
-Mateo Andrioli, Santino Giambelluca y Antonio Serrano (Grupo 19). Trabajo Práctico Especial de Protocolos de Comunicación, [ITBA](https://www.itba.edu.ar/), 2.º cuatrimestre de 2026.
-
-## Licencia
-
-[MIT](LICENSE) para el código del grupo. No cubre los [archivos de la cátedra](docs/desarrollo.md#código-de-terceros), que conservan su autoría original.
