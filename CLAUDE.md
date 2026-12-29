@@ -6,8 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 EstoiSOCKS: proxy SOCKSv5 (RFC 1928 y 1929) en C11 con E/S no bloqueante, más un protocolo de
 administración propio y su cliente. TP Especial de Protocolos de Comunicación (ITBA, 2026/2). Código,
-comentarios, documentación y commits están en español. La excepción es `README.md`, en inglés;
-`README.es.md` es la versión en español y los dos se actualizan juntos.
+comentarios, documentación y commits están en español. Lo que es para usuarios
+está en inglés y en español, y cada par se actualiza junto: `README.md` y `README.es.md`, `docs/usage.md` y
+`docs/uso.md`, `docs/development.md` y `docs/desarrollo.md`. Las notas de cada release
+(`.github/releases/`) van en inglés; cómo publicar una está en `docs/desarrollo.md`.
 
 Leer antes de tocar código:
 
@@ -79,7 +81,8 @@ src/server ─► src/shared ─► src/lib
 
 - **`src/lib`**: librerías de la cátedra, modificadas por el grupo (`contratos.md` §10): `selector`
   (`epoll` detrás de la API original), `stm` (máquina de estados) y `buffer`, entre otras.
-- **`src/shared`**: solo `mng_proto.h`, las constantes del protocolo que comparten servidor y cliente.
+- **`src/shared`**: lo que comparten servidor y cliente: `mng_proto.h` (constantes del protocolo) y
+  `app_version.h` (versión).
 - **`src/server`**: un hilo principal con el selector y un pool de 32 hilos solo para `getaddrinfo`
   (`resolver`), que avisa con el evento `block`.
 - **`src/client`**: un subcomando por invocación. `client_args` valida, `mng_conn` hace la E/S con un

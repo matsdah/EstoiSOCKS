@@ -259,6 +259,8 @@ expect "-h: código 0" "$CODE" 0
 has "-h: lista los subcomandos" "$OUT" "add-user <usuario> <clave>"
 client -v
 expect "-v: código 0" "$CODE" 0
+expect "-v: la misma versión que el servidor" "$(echo "$OUT" | sed -n '1s/.*client \([0-9.]*\).*/\1/p')" \
+    "$("$SERVER" -v | sed -n '1s/EstoiSOCKS //p')"
 
 client -P "$PORT" users
 expect "users: un usuario por línea" "$CODE $OUT" "0 juan"

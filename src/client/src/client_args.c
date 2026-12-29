@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "app_version.h"
 #include "mng_proto.h"
 
 /** subcomandos, en el orden de la ayuda */
@@ -134,7 +135,7 @@ void client_args_parse(int argc, char **argv, struct client_args *out){
                 out->port = parse_port(optarg);
                 break;
             case 'v':
-                printf("client 2.0 - protocolo %s %s\n"
+                printf("EstoiSOCKS client " APP_VERSION " - protocolo %s %s\n"
                        "ITBA Protocolos de Comunicación 2026/2 -- Grupo 19\n"
                        "Licencia: MIT (ver LICENSE)\n",
                        MNG_GREETING_NAME, MNG_PROTO_VERSION);
