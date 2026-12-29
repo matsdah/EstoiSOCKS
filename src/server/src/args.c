@@ -8,9 +8,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "app_version.h"
 #include "mng_proto.h"
-
-#define SERVER_VERSION "1.0.0"
 
 static unsigned short port(const char *s) {
     char *end = 0;
@@ -40,7 +39,7 @@ static void user(char *s, struct users *user) {
 }
 
 static void version(void) {
-    printf("EstoiSOCKS " SERVER_VERSION "\n"
+    printf("EstoiSOCKS " APP_VERSION "\n"
            "ITBA Protocolos de Comunicación 2026/2 -- Grupo 19\n"
            "Licencia: MIT (ver LICENSE)\n");
 }
