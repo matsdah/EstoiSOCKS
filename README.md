@@ -128,7 +128,8 @@ export SOCKS5_ADMIN_USER=admin SOCKS5_ADMIN_PASS=secreto
 
 Después de agregar a pablito, ya podés usar `curl -x socks5h://pablito:pass1234@...`.
 
-Para ver el registro de accesos (quién se conectó a dónde y cuándo): `cat /tmp/access.log`
+El registro de accesos (quién se conectó a dónde y cuándo) queda en `access.log`, en el directorio desde
+donde se ejecutó el servidor: `cat access.log`
 
 | Subcomando | Qué hace | Salida |
 |------------|----------|--------|

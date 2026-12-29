@@ -4,8 +4,7 @@ Qué puede esperar cada módulo de los demás, y por qué. La firma exacta está
 lo que no entra en una firma. Si el código y este documento no coinciden, es un error de uno de los
 dos: se corrige en el mismo PR.
 
-- Qué se decidió: [decisiones.md](decisiones.md).
-- Quién hace qué: [division-trabajo.md](division-trabajo.md).
+Qué se decidió y por qué: [decisiones.md](decisiones.md).
 
 ## 1. Cómo se validó
 

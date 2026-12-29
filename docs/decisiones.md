@@ -15,7 +15,7 @@ Cada decisión se puede revisar: si cambia, se edita acá en el mismo commit que
 | 5 | Resolución DNS | Pool de 32 hilos; se retiene el fd mientras resuelve |
 | 6 | Buffers | Fuera del `struct`, 16 KiB por sentido, reservados al aceptar |
 | 7 | Borrar un usuario conectado | Sus conexiones terminan normalmente |
-| 8 | Cliente de administración | Interactivo |
+| 8 | Cliente de administración | Un subcomando por invocación |
 | 9 | Escucha IPv4/IPv6 | Ambas por defecto |
 | 10 | Exceso de clientes | Se pausa `accept` |
 | 11 | Timeouts | Por etapa, configurables en caliente |
